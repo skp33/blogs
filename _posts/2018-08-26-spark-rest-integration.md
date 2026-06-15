@@ -1,30 +1,31 @@
 ---
-title: "Integrating Rest services with Apache Spark without any Web-Server"
+title: "Integrating REST Services with Apache Spark Without a Web Server"
 layout: single
 classes: wide
 tags: [spark, scala]
 
-excerpt: "This post is about enabling basic Rest API in your Spark application with the minimal code"
+excerpt: "This post explains how to enable a basic REST API in your Spark application with minimal code."
 
 published: true
 comments: true
 ---
 
-There is always a use case in which you have to use web-service and enable user intervention to achieve some task. 
-But how about with spark?
-In spark there could be a situation where you have to perform some tasks dynamically: like trigger a spark job, change config parameter or any application 
-specific tasks.
+There are many use cases where you need a web service layer so users can trigger actions dynamically.
 
-In order to achieve this, we need to integrate rest framework like jersey which provides API endpoints to those end services. 
+How does that work with Spark?
 
-But have you noticed that when you start a spark app, it opens a port for UI.
-This UI port by default is __4040__ which also provide you few Rest API to get more information about your application, like number of jobs, stages, tasks, environment variables etc. 
-For more information you can go through this link [Spark Monitoring](https://spark.apache.org/docs/latest/monitoring.html#rest-api)
+In Spark applications, you may need to perform runtime operations such as triggering a job, changing configuration values, or handling other application-specific tasks.
 
-So why not reuse this existing spark feature and add our rest apis to achieve some basic requirements.
+To achieve this, we can integrate a REST framework like Jersey, which exposes API endpoints for these operations.
 
-if you see below code of [__getServletHandler__](https://github.com/apache/spark/blob/v2.2.0/core/src/main/scala/org/apache/spark/status/api/v1/ApiRootResource.scala#L238)
- method of __org.apache.spark.status.api.v1.ApiRootResource__ class 
+When a Spark application starts, it already opens a UI port. By default, that port is __4040__, and Spark exposes a few REST APIs there for job, stage, task, and environment details.
+
+For more information, see [Spark Monitoring](https://spark.apache.org/docs/latest/monitoring.html#rest-api).
+
+So instead of deploying a separate web server, we can reuse this Spark capability and add our own REST APIs.
+
+If you look at the [__getServletHandler__](https://github.com/apache/spark/blob/v2.2.0/core/src/main/scala/org/apache/spark/status/api/v1/ApiRootResource.scala#L238)
+method in __org.apache.spark.status.api.v1.ApiRootResource__, you can see how Spark wires Jersey handlers.
 
 ```scala
   def getServletHandler(uiRoot: UIRoot): ServletContextHandler = {
@@ -38,10 +39,10 @@ if you see below code of [__getServletHandler__](https://github.com/apache/spark
   }
 ```
 
-spark provides __org.apache.spark.status.api.v1__ package for jersey rest. This means, if you implement any rest api within this package it will automaticlly register your API with jersey.
+Spark provides the __org.apache.spark.status.api.v1__ package for Jersey REST integration. If you implement a REST API within this package, it is automatically registered with Jersey.
 
+Let's write a simple REST API.
 
-Cool, lets write some rest api.
 ```scala
 package org.apache.spark.status.api.v1
 
@@ -61,12 +62,11 @@ class TestService extends {
 }
 ```
 
-Now call this api once your spark context is up using this [http://localhost:4040/api/custom/sum/43/8897](http://localhost:4040/api/custom/sum/43/8897) endpoint.
+Once your Spark context is up, call this API using [http://localhost:4040/api/custom/sum/43/8897](http://localhost:4040/api/custom/sum/43/8897).
 
-So far everything seems fine, but what if you want to provide your own package to create rest services. 
+So far, this works well. But what if you want to create services in your own package?
 
-There's a workaround for this as well, check the below code:
-
+There is a workaround for that too. See the code below:
 
 ```scala
 package org.apache.spark.rest
@@ -112,7 +112,8 @@ object RestAPI extends Logging {
 }
 ```
 
-After that, you have to call __attach(sparkContext: SparkContext)__ method in your code to start your API.
-This way you can write your basic rest features and integrate them with your spark application.
+After that, call the __attach(sparkContext: SparkContext)__ method in your code to start the API.
 
-For full code you can visit my github repo [link](https://github.com/skp33/spark-rest).
+This approach lets you build basic REST features directly inside your Spark application.
+
+For full code, visit the [GitHub repository for this post](https://github.com/kaushalp-ai/spark-rest).

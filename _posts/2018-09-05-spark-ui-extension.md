@@ -1,28 +1,30 @@
 ---
-title: "How to extend Spark UI"
+title: "How to Extend Spark UI"
 layout: single
 classes: wide
 tags: [spark, scala]
 
-excerpt: "In this post, I'll be adding a new tab in Spark UI to show custom details about any spark application"
+excerpt: "In this post, I add a new tab in Spark UI to display custom details about a Spark application."
 
 published: true
 comments: true
 ---
 
-As you know spark is a framework with lots of unique and developer friendly features,  one of them
-is its UI(Spark UI). It provides variety of information about spark, like currently running jobs,
-their stages, tasks, memory usage and plenty others.
+Spark provides many developer-friendly features, and one of the most useful is its UI (Spark UI).
+It shows a wide range of runtime information, including running jobs, stages, tasks, memory usage,
+and more.
 
-But if you are developing an application with Spark, at times you would want to show some other
-details. There is no point to create a separate UI module to show your basic details or metrics.
+When building Spark applications, you may also want to display additional application-specific
+details. In many cases, creating a separate UI module just for these basic metrics is unnecessary.
 
-Spark is already providing you that functionality using which you can add details and visualize
-metrics within the Spark UI.
+Spark already provides extension points that let you add and visualize custom details inside
+the existing Spark UI.
 
-Let's take an example, In which I want to show schema information of my Spark dataframes in Spark UI
-So in that case you need three things:
-- first is, data object to store the details required to show in UI which can be updated with new information based on the requirement.
+Let's take an example where we want to show DataFrame schema information in Spark UI.
+
+For this, we need three components:
+
+- First, a data object to store the details we want to display in the UI, and update those details as needed.
 
     ```scala
     object Utility {
@@ -38,10 +40,9 @@ So in that case you need three things:
     }
     ```
 
-    Here __allSchema__ map stores your schema information and __regiserSchema__ function updates schema for it.
+    Here, the __allSchema__ map stores schema details, and the __registerSchema__ function updates it.
 
-- Second is, to create a class which extends __WebUIPage__, in which you can write your HTML logic
-for your visualization
+- Second, a class that extends __WebUIPage__, where you define the HTML rendering logic.
 
     ```scala
     class DataFrameSchemaUIPage(parent: ExtendedUIServer) extends WebUIPage("") with Logging {
@@ -78,10 +79,10 @@ for your visualization
       }
     }
     ```
-    
-    This class is having all the logic for rendering your html page.
 
-- Third is, to attach your page (class which having html logic) with existing spark UI
+    This class contains the full rendering logic for your HTML page.
+
+- Third, attach your custom page to the existing Spark UI.
 
     ```scala
     class ExtendedUIServer(sparkContext: SparkContext)
@@ -108,11 +109,10 @@ for your visualization
       }
     }
     ```
-    
-    Here I'm attaching my page using this method call __attachPage(new DataFrameSchemaUIPage(this))__
 
+    Here, the page is attached using __attachPage(new DataFrameSchemaUIPage(this))__.
 
-So that is it, now you are ready to go and test your custom webpage.
+That is it. You are now ready to run and test your custom Spark UI page.
 
 ```scala
 object TestUIExtension {
@@ -140,7 +140,7 @@ object TestUIExtension {
 }
 ```
 
-So as a first step I'll create an instance of __ExtendedUIServer__ class which will attach and 
-render your page and then later I will call __registerSchema__ which will add schema of the dataframe to UI page.
+As a first step, create an instance of __ExtendedUIServer__, which attaches and renders your page.
+Then call __registerSchema__, which adds each DataFrame schema to the UI page.
 
-For full code you can visit my github repo [link](https://github.com/skp33/spark-ui-extension).
+For full code, visit the [GitHub repository for this post](https://github.com/kaushalp-ai/spark-ui-extension).

@@ -1,19 +1,19 @@
 ---
-title: "Evaluating column expressions without a dataframe in apache spark"
+title: "Evaluating Column Expressions Without a DataFrame in Apache Spark"
 layout: single
 classes: wide
 tags: [spark, scala]
 
-excerpt: "This post is about one of the spark feature which evaluate column expressions without a dataframe"
+excerpt: "This post explains a Spark feature that lets you evaluate column expressions without creating a DataFrame."
 
 published: true
 comments: true
 ---
-Spark these days is a de-facto for ETL and building data pipelines. During the pipeline building phase we generally come across at writing test cases for the code. 
-There will be many incidents when we write complex column expressions or UDFs and a need to test them arises. 
+Spark is a de-facto choice for ETL and data pipelines. During development, we often need to write tests for complex column expressions and UDFs.
 
-So I'll be discussing about how I used "eval()" method to test my expressions and UDFs without even creating a dataframe or running a spark application.
-let me explain this with a few simple examples:
+In this post, I will show how I use the `eval()` method to test expressions and UDFs without creating a DataFrame or running a full Spark application.
+
+Let me explain with a few simple examples:
 
 ```scala
 scala> :paste
@@ -38,8 +38,7 @@ scala> checkDevice(lit("mobiles,desktop")).expr.eval()
 res4: Any = false
 ```
 
-
-Here is another example in which i am evaluating a udf:
+Here is another example where I evaluate a UDF:
 
 ```scala
 scala> :paste
@@ -59,4 +58,4 @@ scala> cleanColumn(lit("   here is a test string ... ")).expr.eval()
 res5: Any = [here,test,string]
 ```
 
-So what I've tried to show here is that you can evaluate your column expression or UDF without using a dataframe. This could be useful when you are doing test driven developement and want to test your changes more frequently.
+The key point is that you can evaluate a column expression or UDF without using a DataFrame. This is especially useful in test-driven development, where you want fast feedback while iterating on logic.

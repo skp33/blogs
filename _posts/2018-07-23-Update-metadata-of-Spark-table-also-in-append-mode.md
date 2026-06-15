@@ -4,19 +4,22 @@ layout: single
 classes: wide
 tags: [spark, scala]
 
-excerpt: "This post is about one of the spark features with which you can modify the metadata of a table."
+excerpt: "This post explains how to modify Spark table metadata, including in append mode."
 
 published: true
 comments: true
 ---
 
-Spark supports a feature which adds metadata information to spark table. Metadata can be your Number, a String or an Array type that can be used to store table specific stats or data aggregation related info. 
-for example, how many classes you have in your feature column?
-or what is the maximum date in your date column?
+Spark supports adding metadata to table schemas. Metadata can be a number, string, or array, and you can use it to store table-specific statistics or aggregation details.
 
-These type of details once persisted can be used for further calculation whenever you are going to use these tables in near future.
+For example:
 
-Let's see the above case through an example:
+- how many classes exist in a feature column,
+- what the maximum date is in a date column.
+
+Once persisted, these details can be reused for downstream processing whenever the table is read in the future.
+
+Let's walk through an example:
 
 ```scala
 val data = Seq((12, 20180411), (5, 20180411), (11, 20180411), (2, 20180412), (29, 20180413),
@@ -36,11 +39,13 @@ val tillProcessDate = sparkSession.read.table("daily_order_count")
   .schema("date").metadata.getLong("max_dt")
 ```
 
-So in the above example you can see that I've created a dataset first and then added the maxDate after aggregation to the metadata instance.
-This metadata will be attached with the schema of the table I'm writing. Further we can read the table metadata from the table schema and use it for our processing. 
-This way we'll be able to persist table details in our schema.
+In the example above, I first create a dataset, compute `maxDate`, and then add it to a metadata instance.
 
-In the below example you can see, I've updated the metadata information:
+That metadata is attached to the schema of the table being written. Later, we can read the metadata from the table schema and use it in processing logic.
+
+This is a simple way to persist table-level details in schema metadata.
+
+In the example below, I update the metadata:
 
 ```scala
 val moreOrders = (data ++ Seq((2, 20180417), (41, 20180417), (25, 20180417),
@@ -58,15 +63,13 @@ val tillProcessDate = spark.read.table("daily_order_count")
   .schema("date").metadata.getLong("max_dt")
 ```
 
-So you must've noticed that I used **overwrite** mode to update my table. This will update my data
- as well as my schema according to the details I specify. 
+You may notice that I used **overwrite** mode. This updates both data and schema based on the values you provide.
 
-But what about the append mode? 
-There could also be a case where you don't want to drop the data but just want to new data alongwith new table metadata details.
-So in this case we have a limitation in spark, as it doesn't support this feature in append mode. 
-If you want to update the metadata, instead of updating it spark will keep the old values.
+But what about append mode?
 
-So here is the solution to update the metadata in append mode in spark 2.2 version.
+In many cases, you do not want to replace existing data; you only want to append new rows with updated metadata. Spark has a limitation here: in append mode, metadata is not updated and old metadata values are retained.
+
+Here is one way to update metadata in append workflows in Spark 2.2.
 
 ```scala
 package org.apache.spark.sql
@@ -83,8 +86,9 @@ object UpdateSparkMetadata {
 }
 ```
 
-So in above example, I simply created an object using **org.apache.spark.sql** package.
-Note that this package includes a developer API called **sessionState**. In this package we have **SessionCatalag** object which provides us a method called **alterTableSchema**, which accepts **TableIdentifier** and **Schema** as it's method parameters.
+In the example above, I created an object under the **org.apache.spark.sql** package.
+
+This package exposes the developer API `sessionState`, which includes `SessionCatalog` and the `alterTableSchema` method. The method accepts a `TableIdentifier` and a `StructType` schema.
 
 ```scala
 val moreOrders = (data ++ Seq((2, 20180417), (41, 20180417), (25, 20180417),
@@ -103,8 +107,7 @@ val tillProcessDate = spark.read.table("daily_order_count")
   org.apache.spark.sql.UpdateSparkMetadata.alterTableSchema("daily_order_count", orderAgg.schema)
 ```
 
-So once you call the method and pass the required argumeents it will forcefully update the metadata information in the table.
+After calling this method with the required arguments, Spark updates the table schema metadata explicitly.
 
-Hope you find article useful, for complete code please follow my github [link](www.github
-.com/skp33/update-spark-table-metadata)
+I hope you find this useful. For complete code, check the [GitHub repository for this post](https://www.github.com/kaushalp-ai/update-spark-table-metadata).
 
