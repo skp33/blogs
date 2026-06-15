@@ -116,7 +116,7 @@ analytics:
 author:
   name             : "Kaushal Prajapati"
   avatar           : "/assets/images/bio-photo.jpg"
-  bio              : "I am passionate towards my work and always ready to do something different."
+  bio              : "Obsessed with data at scale, distributed systems, and Apache Spark. Focused on building robust data platforms and high-performance processing pipelines, with a strong interest in LLMs, agentic architectures, and AI-driven systems."
   location         : "Bangalore"
   email            :
   uri              :
@@ -187,7 +187,7 @@ footer:
     - label: "Instagram"
       icon: "fab fa-fw fa-instagram"
       # url:
-  since: "2013"
+  since: "2018"
 
 
 # Reading Files
